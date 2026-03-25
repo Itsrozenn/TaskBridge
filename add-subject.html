@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskBridge — Add Subject</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-lit);
+      border-radius: var(--r-md);
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .4);
+    }
+
+    .ac-head {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .ac-head h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .ac-head p {
+      color: var(--t-sec);
+      font-size: 15px;
+    }
+  </style>
+</head>
+
+<body class="public-layout">
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg">Success</span></div>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="ac-head">
+        <h1>Add a New Subject</h1>
+        <p>Enter the specifics for your new subject.</p>
+      </div>
+
+      <form id="addSubjectForm">
+        <div class="fg">
+          <label>Subject Code</label>
+          <input type="text" id="subjCode" placeholder="e.g. CSC 3214" required />
+        </div>
+        <div class="fg">
+          <label>Subject Title</label>
+          <input type="text" id="subjTitle" placeholder="e.g. Technopreneurship" required />
+        </div>
+        <div class="fg">
+          <label>Color Dot</label>
+          <select id="subjColor"
+            style="width:100%;padding:13px 16px;border-radius:var(--r-sm);background:rgba(14,10,10,.8);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+            <option value="--s1">Pink (--s1)</option>
+            <option value="--s2">Green (--s2)</option>
+            <option value="--s3">Blue (--s3)</option>
+            <option value="--s4">Orange (--s4)</option>
+            <option value="--s5">Purple (--s5)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">Save Subject</button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <a href="dashboard.html" class="link-sm">← Back to Dashboard</a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script type="module">
+    import { sb } from './supabase.js';
+
+    // Auth check
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) {
+      window.location.replace('login.html');
+    }
+
+    document.getElementById('addSubjectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = document.getElementById('subjCode').value;
+      const title = document.getElementById('subjTitle').value;
+      const color_var = document.getElementById('subjColor').value;
+
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      // Insert logic pointing directly to DB
+      const { data, error } = await sb.from('subjects').insert({
+        user_id: session.user.id,
+        code,
+        title,
+        color_var
+      }).select().single();
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Subject';
+
+      if (error) {
+        showToast('Error saving subject.', true);
+        console.error(error);
+      } else {
+        showToast('Subject created successfully!');
+        e.target.reset();
+        setTimeout(() => {
+          window.location.replace('dashboard.html');
+        }, 1500);
+      }
+    });
+
+  </script>
+</body>
+
+</html>

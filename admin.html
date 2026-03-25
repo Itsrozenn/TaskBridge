@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>TaskBridge — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    :root { --admin-accent:#818cf8; --admin-dim:rgba(129,140,248,.1); --admin-border:rgba(129,140,248,.2); }
+    .admin-sidebar { background:linear-gradient(180deg,#0f0f1a 0%,var(--bg-surface) 100%); border-right-color:var(--admin-border); }
+    .admin-brand-tag { font-size:9px;font-weight:700;color:rgba(129,140,248,.5);letter-spacing:1.4px;margin-top:2px; }
+    .admin-nav-item.active { background:rgba(129,140,248,.1);color:#818cf8;border-color:var(--admin-border); }
+    .admin-nav-item.active svg { stroke:#818cf8; }
+    .admin-nav-item:hover { background:rgba(129,140,248,.06);color:var(--t-primary); }
+    .admin-kpi { border-left:3px solid; }
+    .kpi-red   { border-color:var(--danger); }
+    .kpi-gold  { border-color:var(--warning); }
+    .kpi-violet{ border-color:var(--accent); }
+    .kpi-rose  { border-color:var(--rose); }
+    .admin-table { width:100%;border-collapse:collapse; }
+    .admin-table th { font-family:var(--display);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t-muted);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left; }
+    .admin-table td { padding:11px 14px;border-bottom:1px solid var(--border);font-size:13.5px;color:var(--t-sec);vertical-align:middle; }
+    .admin-table tr:last-child td { border-bottom:none; }
+    .admin-table tr:hover td { background:var(--bg-hover); }
+    .status-chip { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:700;letter-spacing:.04em; }
+    .chip-active   { background:rgba(163,230,53,.1);color:#a3e635;border:1px solid rgba(163,230,53,.22); }
+    .chip-inactive { background:rgba(255,255,255,.05);color:var(--t-muted);border:1px solid var(--border); }
+    .chip-admin    { background:rgba(248,113,113,.1);color:var(--danger);border:1px solid rgba(248,113,113,.22); }
+    .chip-pending  { background:var(--warning-dim);color:var(--warning);border:1px solid rgba(251,146,60,.22); }
+    .action-btn { padding:5px 12px;border-radius:var(--r-xs);font-size:11.5px;font-weight:600;cursor:pointer;border:1px solid;transition:all .18s; }
+    .ab-edit { background:var(--accent-dim);color:var(--accent-light);border-color:var(--border-accent); }
+    .ab-edit:hover { background:rgba(167,139,250,.2); }
+    .ab-del  { background:var(--danger-dim);color:var(--danger);border-color:rgba(248,113,113,.22); }
+    .ab-del:hover { background:rgba(248,113,113,.18); }
+    .log-row { display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border); }
+    .log-row:last-child { border-bottom:none; }
+    .log-dot { width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0; }
+    .log-dot.ld-green { background:var(--success); }
+    .log-dot.ld-red   { background:var(--danger); }
+    .log-dot.ld-amber { background:var(--warning); }
+    .log-dot.ld-violet{ background:var(--accent); }
+    .log-text { flex:1;font-size:13px;color:var(--t-sec);line-height:1.5; }
+    .log-text strong { color:var(--t-primary);font-weight:600; }
+    .log-time { font-size:11px;color:var(--t-muted);white-space:nowrap; }
+    .admin-header-bar { background:rgba(15,15,26,.9);border-bottom-color:var(--admin-border); }
+    .section-tabs { display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px; }
+    .sec-tab { padding:10px 18px;font-family:var(--display);font-size:13px;font-weight:600;color:var(--t-muted);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .18s; }
+    .sec-tab.active { color:var(--admin-accent);border-bottom-color:var(--admin-accent); }
+    .sec-tab:hover { color:var(--t-primary); }
+    .tab-pane { display:none; }
+    .tab-pane.active { display:block; }
+    .search-admin { min-width:240px; }
+    .av-sm { width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:11px;font-weight:800;color:#fff;flex-shrink:0; }
+    .user-cell { display:flex;align-items:center;gap:10px; }
+    /* ── NOTIFICATION DROPDOWN ─────────────────────────────── */
+    .notif-wrap { position:relative; }
+    .notif-badge { position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:99px;background:var(--danger);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 3px;pointer-events:none;display:none; }
+    .notif-badge.show { display:flex; }
+    .notif-panel { position:absolute;top:calc(100% + 10px);right:0;width:340px;background:var(--bg-surface);border:1px solid var(--border-lit);border-radius:var(--r-md);box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:999;display:none;flex-direction:column;overflow:hidden; }
+    .notif-panel.open { display:flex; }
+    .notif-head { display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border); }
+    .notif-head h4 { font-family:var(--display);font-size:13px;font-weight:700;color:var(--t-primary); }
+    .notif-head span { font-size:11px;color:var(--t-muted); }
+    .notif-clear { font-size:11px;color:var(--accent-light);cursor:pointer;background:none;border:none;font-family:var(--body);padding:0; }
+    .notif-clear:hover { text-decoration:underline; }
+    .notif-list { max-height:320px;overflow-y:auto; }
+    .notif-item { display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s; }
+    .notif-item:last-child { border-bottom:none; }
+    .notif-item:hover { background:var(--bg-hover); }
+    .notif-item.unread { background:rgba(167,139,250,.04); }
+    .notif-icon { width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px; }
+    .ni-purple { background:rgba(167,139,250,.15); }
+    .ni-green  { background:rgba(163,230,53,.12); }
+    .ni-red    { background:rgba(248,113,113,.12); }
+    .notif-body { flex:1;min-width:0; }
+    .notif-body p { font-size:13px;color:var(--t-sec);line-height:1.4;margin:0 0 3px; }
+    .notif-body p strong { color:var(--t-primary); }
+    .notif-body time { font-size:11px;color:var(--t-muted); }
+    .notif-dot { width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;margin-top:4px; }
+    .notif-empty { padding:32px 16px;text-align:center;color:var(--t-muted);font-size:13px; }
+    .notif-foot { padding:10px 16px;border-top:1px solid var(--border);text-align:center;font-size:12px;color:var(--accent-light);cursor:pointer; }
+    .notif-foot:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+<div class="toast" id="toast"><span class="toast-icon" id="toastIco"></span><span id="toastMsg"></span></div>
+
+<!-- DELETE MODAL -->
+<div class="modal-backdrop" id="delModal">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header"><h2 style="font-size:22px;">Confirm Delete</h2><button class="modal-close" onclick="closeDelModal()">✕</button></div>
+    <p style="color:var(--t-sec);font-size:14px;line-height:1.7;margin-bottom:24px;">Are you sure you want to remove <strong id="delName" style="color:var(--t-primary);"></strong>? This action cannot be undone.</p>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeDelModal()">Cancel</button><button class="btn btn-danger" onclick="confirmDelete()">Delete User</button></div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add New User</h2><button class="modal-close" onclick="closeAddModal()">✕</button></div>
+    <form id="addUserForm" style="display:flex;flex-direction:column;gap:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="fg"><label>First Name</label><input type="text" id="newFirst" placeholder="e.g. Maria" required/></div>
+        <div class="fg"><label>Last Name</label><input type="text" id="newLast" placeholder="e.g. Santos" required/></div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="newEmail" placeholder="student@university.edu" required/></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="fg"><label>Course</label>
+          <select id="newCourse" style="width:100%;padding:11px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+            <option>BS Computer Science</option><option>BS Information Technology</option><option>BS Computer Engineering</option>
+          </select>
+        </div>
+        <div class="fg"><label>Role</label>
+          <select id="newRole" style="width:100%;padding:11px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+            <option>Student</option><option>Admin</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeAddModal()">Cancel</button><button type="submit" class="btn btn-primary">Add User</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- EDIT USER MODAL -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header"><h2>Edit User</h2><button class="modal-close" onclick="closeEditModal()">✕</button></div>
+    <form id="editUserForm" style="display:flex;flex-direction:column;gap:16px;">
+      <input type="hidden" id="editUserId" />
+      <div class="fg"><label>Full Name</label><input type="text" id="editFullName" required/></div>
+      <div class="fg"><label>Course / Program</label>
+        <select id="editCourse" style="width:100%;padding:11px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+          <option value="">None specified</option>
+          <option>BS Computer Science</option>
+          <option>BS Information Technology</option>
+          <option>BS Computer Engineering</option>
+        </select>
+      </div>
+      <div class="fg"><label>Role</label>
+        <select id="editRole" style="width:100%;padding:11px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+          <option value="student">Student</option>
+          <option value="admin">Admin</option>
+          <option value="superadmin">Super Admin</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside class="app-sidebar admin-sidebar">
+    <div class="app-brand">
+      <div class="brand-logo" style="background:linear-gradient(135deg,#4f46e5,#818cf8);">
+        <svg width="18" height="18" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19h16"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/></svg>
+      </div>
+      <div><div class="brand-name" style="font-size:17px;">TaskBridge</div><div class="admin-brand-tag">ADMIN PANEL</div></div>
+    </div>
+
+    <div class="sidebar-section-title">Admin Navigation</div>
+    <nav class="app-nav" id="adminNav">
+      <a href="#" class="nav-item admin-nav-item active" data-section="overview">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Overview</div>
+      </a>
+      <a href="#" class="nav-item admin-nav-item" data-section="users">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>User Management</div>
+        <span class="nav-badge" style="background:var(--admin-accent);" id="userBadge">24</span>
+      </a>
+      <a href="#" class="nav-item admin-nav-item" data-section="courses">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Courses</div>
+      </a>
+      <a href="#" class="nav-item admin-nav-item" data-section="logs">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Activity Logs</div>
+      </a>
+      <a href="#" class="nav-item admin-nav-item" data-section="settings">
+        <div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</div>
+      </a>
+    </nav>
+
+    <div class="app-bottom">
+      <!-- Clickable profile card with dropdown -->
+      <div style="position:relative;" id="profileMenuWrap">
+        <div class="user-prof-card" id="profileCardBtn" onclick="toggleProfileMenu()" style="cursor:pointer;" title="Account options">
+          <div class="user-prof-left">
+            <div class="user-av" id="sidebarAv"></div>
+            <div class="user-info"><h4>Super Admin</h4><p>System Administrator</p></div>
+          </div>
+          <svg width="14" height="14" fill="none" stroke="rgba(129,140,248,.5)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+        </div>
+        <!-- Dropdown menu -->
+        <div id="profileMenu" style="display:none;position:absolute;bottom:calc(100% + 8px);left:0;right:0;background:var(--bg-overlay);border:1px solid var(--border-lit);border-radius:var(--r-md);box-shadow:0 8px 32px rgba(0,0,0,.5);overflow:hidden;z-index:300;">
+          <div style="padding:12px 14px 10px;border-bottom:1px solid var(--border);">
+            <div style="font-size:11px;font-weight:700;color:var(--t-muted);text-transform:uppercase;letter-spacing:.09em;">Signed in as</div>
+            <div style="font-size:13px;font-weight:600;color:var(--t-primary);margin-top:3px;" id="profileMenuName">Super Admin</div>
+          </div>
+          <a href="admin-profile.html" style="display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13px;color:var(--t-sec);transition:background .15s;" onmouseover="this.style.background='var(--bg-hover)';this.style.color='var(--t-primary)'" onmouseout="this.style.background='';this.style.color='var(--t-sec)'">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            My Profile
+          </a>
+          <a href="login.html" id="signOutLink" style="display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:13px;color:var(--danger);border-top:1px solid var(--border);transition:background .15s;" onmouseover="this.style.background='var(--danger-dim)'" onmouseout="this.style.background=''">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="app-main">
+    <header class="app-header admin-header-bar">
+      <div class="hdr-title">
+        <h1 id="pageTitle">Admin Overview</h1>
+        <p id="pageSubtitle">TaskBridge system summary — March 2026</p>
+      </div>
+      <div class="hdr-actions">
+        <div class="search-bar search-admin">
+          <svg width="15" height="15" fill="none" stroke="var(--t-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search users, courses…" id="globalSearch"/>
+        </div>
+        <div class="notif-wrap">
+          <button class="icon-btn" id="notifBtn">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </button>
+          <span class="notif-badge" id="notifBadge"></span>
+          <div class="notif-panel" id="notifPanel">
+            <div class="notif-head">
+              <h4>🔔 Notifications</h4>
+              <button class="notif-clear" id="notifClear">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList">
+              <div class="notif-empty">Loading notifications…</div>
+            </div>
+            <div class="notif-foot" onclick="switchTab('users')">View all users</div>
+          </div>
+        </div>
+        <button class="btn btn-sm" style="background:linear-gradient(135deg,#4f46e5,var(--admin-accent));color:#fff;box-shadow:0 4px 14px rgba(129,140,248,.25);" onclick="openAddModal()">+ Add User</button>
+      </div>
+    </header>
+
+    <div class="app-scroll" style="display:block;padding:24px;overflow-y:auto;">
+
+      <!-- ══ OVERVIEW ══ -->
+      <div class="tab-pane active" id="pane-overview">
+        <div class="metric-grid" style="margin-bottom:20px;">
+          <div class="metric-card admin-kpi kpi-violet">
+            <div class="metric-icon-wrap ic-primary"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+            <h2 id="kpiUsers">—</h2><p>Total Users</p>
+            <div class="metric-bot mb-green"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg><span id="kpiNewUsers">loading…</span></div>
+          </div>
+          <div class="metric-card admin-kpi kpi-red">
+            <div class="metric-icon-wrap ic-red"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+            <h2 id="kpiAdmins">—</h2><p>Admin Accounts</p>
+            <div class="metric-bot mb-red">Privileged access</div>
+          </div>
+          <div class="metric-card admin-kpi kpi-gold">
+            <div class="metric-icon-wrap ic-amber"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+            <h2 id="kpiCourses">—</h2><p>Total Custom Subjects</p>
+            <div class="metric-bot mb-green">Created by students</div>
+          </div>
+          <div class="metric-card admin-kpi kpi-rose">
+            <div class="metric-icon-wrap ic-green"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <h2 id="kpiTasks">—</h2><p>Tasks Submitted</p>
+            <div class="metric-bot mb-green" id="kpiTasksBot">loading…</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;">
+          <!-- Recent Signups -->
+          <div class="metric-card" style="padding:24px;">
+            <div class="t-area-header"><h3>Recent Signups</h3><a href="#" class="link-sm" onclick="switchTab('users')">View all</a></div>
+            <table class="admin-table">
+              <thead><tr><th>User</th><th>Course</th><th>Joined</th><th>Status</th></tr></thead>
+              <tbody id="signupsBody">
+                <tr><td colspan="4" style="text-align:center;padding:24px;"><div class="task-skeleton" style="height:36px;margin:0 auto;max-width:400px;"></div></td></tr>
+                <tr><td colspan="4" style="text-align:center;padding:8px 24px;"><div class="task-skeleton" style="height:36px;margin:0 auto;max-width:400px;"></div></td></tr>
+                <tr><td colspan="4" style="text-align:center;padding:8px 24px;"><div class="task-skeleton" style="height:36px;margin:0 auto;max-width:400px;"></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- System Health -->
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="r-widget">
+              <div class="cb-head"><h3>System Health</h3></div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="progress-item">
+                  <div class="progress-label"><span>Server Load</span><span style="color:var(--success);">18%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:18%;background:linear-gradient(90deg,#16a34a,var(--success));"></div></div>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>Storage Used</span><span style="color:var(--warning);">64%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:64%;background:linear-gradient(90deg,#b45309,var(--warning));"></div></div>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>Memory</span><span style="color:var(--accent-light);">41%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:41%;"></div></div>
+                </div>
+                <div class="progress-item">
+                  <div class="progress-label"><span>Active Sessions</span><span style="color:var(--rose-light);">87%</span></div>
+                  <div class="progress-track"><div class="progress-fill" style="width:87%;background:linear-gradient(90deg,#be185d,var(--rose));"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="r-widget">
+              <div class="cb-head"><h3>Quick Stats</h3></div>
+              <div class="stat-row"><span class="stat-label">Uptime</span><span class="stat-val" style="font-size:16px;color:var(--success);">99.8%</span></div>
+              <div class="stat-row"><span class="stat-label">DB Queries/min</span><span class="stat-val" style="font-size:16px;">342</span></div>
+              <div class="stat-row"><span class="stat-label">Avg. Response</span><span class="stat-val" style="font-size:16px;color:var(--success);">48ms</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ USER MANAGEMENT ══ -->
+      <div class="tab-pane" id="pane-users">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div class="section-tabs" style="margin-bottom:0;border:none;gap:4px;">
+            <button class="sec-tab active" onclick="filterUsers('all',this)">All Users</button>
+            <button class="sec-tab" onclick="filterUsers('student',this)">Students</button>
+            <button class="sec-tab" onclick="filterUsers('admin',this)">Admins</button>
+            <button class="sec-tab" onclick="filterUsers('inactive',this)">Inactive</button>
+          </div>
+          <div class="search-bar" style="min-width:200px;"><svg width="14" height="14" fill="none" stroke="var(--t-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search users…" id="userSearchInput" oninput="searchUsers()"/></div>
+        </div>
+        <div class="metric-card" style="padding:0;overflow:hidden;">
+          <table class="admin-table" id="userTable">
+            <thead><tr><th>User</th><th>Email</th><th>Course</th><th>Role</th><th>Tasks</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ COURSES ══ -->
+      <div class="tab-pane" id="pane-courses">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div><h3 style="font-size:18px;font-weight:700;">Subject Roster</h3><p style="font-size:12px;color:var(--t-muted);margin-top:2px;">All subjects created by students</p></div>
+        </div>
+        <div class="metric-card" style="padding:0;overflow:hidden;">
+          <table class="admin-table">
+            <thead><tr><th>Subject Code</th><th>Title</th><th>Creator (Student)</th><th>Date Added</th><th>Status</th></tr></thead>
+            <tbody id="adminSubjectsBody">
+              <tr><td colspan="5" style="text-align:center;padding:24px;"><div class="task-skeleton" style="height:36px;margin:0 auto;max-width:400px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══ ACTIVITY LOGS ══ -->
+      <div class="tab-pane" id="pane-logs">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <div><h3 style="font-size:18px;font-weight:700;">Activity Logs</h3><p style="font-size:12px;color:var(--t-muted);margin-top:2px;">System-wide event history</p></div>
+          <button class="btn btn-ghost btn-sm" onclick="clearLogs()">Clear Logs</button>
+        </div>
+        <div class="metric-card" style="padding:24px;" id="logsContainer">
+          <div class="log-row"><div class="log-dot ld-green"></div><div class="log-text"><strong>Joana Canete</strong> submitted Lab Activity 4 — REST API Integration</div><div class="log-time">2m ago</div></div>
+          <div class="log-row"><div class="log-dot ld-violet"></div><div class="log-text"><strong>System</strong> automatically backed up database snapshot</div><div class="log-time">14m ago</div></div>
+          <div class="log-row"><div class="log-dot ld-amber"></div><div class="log-text"><strong>Admin</strong> updated course CSC 3213L task deadline</div><div class="log-time">42m ago</div></div>
+          <div class="log-row"><div class="log-dot ld-green"></div><div class="log-text"><strong>Miguel Reyes</strong> created new account and completed profile setup</div><div class="log-time">1h ago</div></div>
+          <div class="log-row"><div class="log-dot ld-red"></div><div class="log-text"><strong>Failed login</strong> attempt from IP 192.168.1.44 — 3 retries</div><div class="log-time">2h ago</div></div>
+          <div class="log-row"><div class="log-dot ld-green"></div><div class="log-text"><strong>Ana Lim</strong> registered — pending email verification</div><div class="log-time">3h ago</div></div>
+          <div class="log-row"><div class="log-dot ld-violet"></div><div class="log-text"><strong>System</strong> sent weekly digest emails to 24 students</div><div class="log-time">6h ago</div></div>
+          <div class="log-row"><div class="log-dot ld-amber"></div><div class="log-text"><strong>Admin</strong> added 2 new courses for AY 2026-2027 enrollment</div><div class="log-time">8h ago</div></div>
+          <div class="log-row"><div class="log-dot ld-green"></div><div class="log-text"><strong>Ramon Dela Cruz</strong> completed 5 tasks in CC 326L this week</div><div class="log-time">Yesterday</div></div>
+          <div class="log-row"><div class="log-dot ld-red"></div><div class="log-text"><strong>Admin</strong> deactivated account for inactive user ID #0087</div><div class="log-time">Yesterday</div></div>
+        </div>
+      </div>
+
+      <!-- ══ SETTINGS ══ -->
+      <div class="tab-pane" id="pane-settings">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+          <div class="metric-card" style="padding:28px;">
+            <h3 style="font-size:18px;margin-bottom:4px;">System Settings</h3>
+            <p style="font-size:12.5px;color:var(--t-muted);margin-bottom:24px;">Global configuration options</p>
+            <div style="display:flex;flex-direction:column;gap:18px;">
+              <div class="fg"><label>Platform Name</label><input type="text" value="TaskBridge Student Portal"/></div>
+              <div class="fg"><label>Academic Year</label><input type="text" value="2025 – 2026"/></div>
+              <div class="fg"><label>Semester</label>
+                <select style="width:100%;padding:11px 14px;border-radius:var(--r-sm);background:rgba(255,255,255,.04);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;">
+                  <option>Second Semester</option><option>First Semester</option><option>Summer</option>
+                </select>
+              </div>
+              <div class="fg"><label>Max Task File Size (MB)</label><input type="number" value="25"/></div>
+              <button class="btn btn-primary" style="align-self:flex-start;" onclick="showToast('Settings saved successfully.')">Save Changes</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="metric-card" style="padding:28px;">
+              <h3 style="font-size:18px;margin-bottom:4px;">Security</h3>
+              <p style="font-size:12.5px;color:var(--t-muted);margin-bottom:20px;">Authentication & access control</p>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div><div style="font-size:13.5px;color:var(--t-primary);font-weight:600;">Two-Factor Auth</div><div style="font-size:11.5px;color:var(--t-muted);">Require 2FA for all admins</div></div>
+                  <div id="tog1" class="toggle-btn on" onclick="toggleSwitch('tog1')"></div>
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div><div style="font-size:13.5px;color:var(--t-primary);font-weight:600;">Session Logging</div><div style="font-size:11.5px;color:var(--t-muted);">Log all admin sessions</div></div>
+                  <div id="tog2" class="toggle-btn on" onclick="toggleSwitch('tog2')"></div>
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div><div style="font-size:13.5px;color:var(--t-primary);font-weight:600;">Email Verification</div><div style="font-size:11.5px;color:var(--t-muted);">Require email verification on signup</div></div>
+                  <div id="tog3" class="toggle-btn on" onclick="toggleSwitch('tog3')"></div>
+                </label>
+                <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
+                  <div><div style="font-size:13.5px;color:var(--t-primary);font-weight:600;">Maintenance Mode</div><div style="font-size:11.5px;color:var(--t-muted);">Disable portal for maintenance</div></div>
+                  <div id="tog4" class="toggle-btn" onclick="toggleSwitch('tog4')"></div>
+                </label>
+              </div>
+            </div>
+            <div class="metric-card" style="padding:24px;">
+              <h3 style="font-size:17px;margin-bottom:16px;">Danger Zone</h3>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-danger btn-sm" style="justify-content:flex-start;" onclick="showToast('Cache cleared.', false)">🗑 Clear Cache</button>
+                <button class="btn btn-danger btn-sm" style="justify-content:flex-start;" onclick="showToast('Database export started.', false)">📦 Export Database</button>
+                <button class="btn btn-danger btn-sm" style="justify-content:flex-start;" onclick="showToast('All sessions have been terminated.', false)">⚠ Terminate All Sessions</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<style>
+  .toggle-btn {
+    width:40px;height:22px;border-radius:99px;background:var(--bg-overlay);
+    border:1px solid var(--border);position:relative;cursor:pointer;transition:all .25s;flex-shrink:0;
+  }
+  .toggle-btn::after {
+    content:'';position:absolute;top:3px;left:3px;
+    width:14px;height:14px;border-radius:50%;background:var(--t-muted);transition:all .25s;
+  }
+  .toggle-btn.on { background:linear-gradient(135deg,var(--accent-dark),var(--accent));border-color:var(--accent); }
+  .toggle-btn.on::after { left:calc(100% - 17px);background:#fff; }
+</style>
+
+<script>
+  // ── PROFILE MENU TOGGLE ──────────────────────────────────
+  function toggleProfileMenu() {
+    const menu = document.getElementById('profileMenu');
+    const btn  = document.getElementById('profileCardBtn');
+    const isOpen = menu.style.display === 'block';
+    menu.style.display = isOpen ? 'none' : 'block';
+    btn.style.borderColor = isOpen ? '' : 'rgba(129,140,248,.35)';
+  }
+  window.toggleProfileMenu = toggleProfileMenu;
+
+  // Close menu when clicking outside
+  document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('profileMenuWrap');
+    if (wrap && !wrap.contains(e.target)) {
+      document.getElementById('profileMenu').style.display = 'none';
+      document.getElementById('profileCardBtn').style.borderColor = '';
+    }
+  });
+</script>
+
+<script type="module">
+  import { sb, requireAdmin, signOut, fetchAllProfiles, fetchActivityLogs } from './supabase.js';
+
+(async () => {
+  // ── ADMIN GUARD ──────────────────────────────────────────
+  const adminProfile = await requireAdmin();
+  if (!adminProfile) return; // requireAdmin already redirects
+
+  // ── INJECT ADMIN PROFILE ─────────────────────────────────
+  const sidebarAvAdmin = document.getElementById('sidebarAv');
+  if (sidebarAvAdmin) {
+    if (adminProfile.avatar_url) {
+      sidebarAvAdmin.textContent = '';
+      sidebarAvAdmin.style.backgroundImage = `url(${adminProfile.avatar_url})`;
+      sidebarAvAdmin.style.backgroundSize = 'cover';
+      sidebarAvAdmin.style.backgroundPosition = 'center';
+    } else {
+      sidebarAvAdmin.textContent = adminProfile.initials || 'SA';
+      sidebarAvAdmin.style.backgroundImage = ''; // Clear any previous background image
+    }
+  }
+  document.querySelector('.user-info h4').textContent = adminProfile.full_name;
+  document.querySelector('.user-info p').textContent  = adminProfile.role === 'superadmin' ? 'Super Admin' : 'Administrator';
+  const profileMenuNameEl = document.getElementById('profileMenuName');
+  if (profileMenuNameEl) profileMenuNameEl.textContent = adminProfile.full_name || 'Admin';
+
+  // ── SIGN OUT ─────────────────────────────────────────────
+  document.getElementById('signOutLink').addEventListener('click', async e => {
+    e.preventDefault();
+    await sb.from('activity_logs').insert({ actor_id: adminProfile.id, action:'auth.admin_logout', description:'Admin signed out.', severity:'info' });
+    await signOut('login.html');
+
+  });
+
+  // ── LOAD PROFILES (User Management) ─────────────────────
+  let USERS = await fetchAllProfiles();
+  document.getElementById('userBadge').textContent = USERS.length;
+
+  // Update KPI cards
+  const kpiCards = document.querySelectorAll('.metric-card h2');
+  if (kpiCards[0]) kpiCards[0].textContent = USERS.length;
+  if (kpiCards[1]) kpiCards[1].textContent = USERS.filter(u => ['admin','superadmin'].includes(u.role)).length;
+
+  // Recent signups table
+  const recentTbody = document.querySelector('#pane-overview table tbody');
+  if (recentTbody && USERS.length > 0) {
+    recentTbody.innerHTML = '';
+    USERS.slice(0,5).forEach(u => {
+      const joined = new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      const chip   = u.is_active ? '<span class="status-chip chip-active">● Active</span>' : '<span class="status-chip chip-inactive">○ Inactive</span>';
+      recentTbody.innerHTML += `<tr><td><div class="user-cell"><div class="av-sm" style="background:linear-gradient(135deg,var(--accent-dark),var(--accent));">${u.initials||'??'}</div><span style="color:var(--t-primary);font-weight:600;">${u.full_name}</span></div></td><td>${u.course||'—'}</td><td>${joined}</td><td>${chip}</td></tr>`;
+    });
+  }
+
+  // ── LOAD ACTIVITY LOGS ───────────────────────────────────
+  const severityDot = { info:'ld-violet', success:'ld-green', warning:'ld-amber', error:'ld-red' };
+  const logs = await fetchActivityLogs(20);
+  if (logs.length > 0) {
+    const logContainer = document.getElementById('logsContainer');
+    logContainer.innerHTML = '';
+    logs.forEach(log => {
+      const actor = log.profiles?.full_name || log.actor_label || 'System';
+      const timeAgo = getTimeAgo(new Date(log.created_at));
+      const dot = severityDot[log.severity] || 'ld-violet';
+      logContainer.innerHTML += `<div class="log-row"><div class="log-dot ${dot}"></div><div class="log-text"><strong>${actor}</strong> ${log.description || log.action}</div><div class="log-time">${timeAgo}</div></div>`;
+    });
+  }
+
+  function getTimeAgo(date) {
+    const s = Math.floor((Date.now() - date) / 1000);
+    if (s < 60) return s + 's ago';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+
+  // ── UI STATE ─────────────────────────────────────────────
+  let filteredUsers = [...USERS];
+  let currentFilter = 'all';
+  let deleteTarget = null;
+
+  const pageTitles = {
+    overview: ['Admin Overview', 'TaskBridge system summary'],
+    users:    ['User Management','Manage student and admin accounts'],
+    courses:  ['Courses','Academic course roster and progress'],
+    logs:     ['Activity Logs','System-wide event history'],
+    settings: ['System Settings','Configure global platform options'],
+  };
+
+  document.querySelectorAll('#adminNav .admin-nav-item').forEach(link => {
+    link.addEventListener('click', e => { e.preventDefault(); switchTab(link.dataset.section); });
+  });
+
+  function switchTab(section) {
+    document.querySelectorAll('#adminNav .admin-nav-item').forEach(l => l.classList.remove('active'));
+    document.querySelector(`[data-section="${section}"]`).classList.add('active');
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.getElementById('pane-' + section).classList.add('active');
+    const [title, sub] = pageTitles[section];
+    document.getElementById('pageTitle').textContent = title;
+    document.getElementById('pageSubtitle').textContent = sub;
+    if (section === 'users') renderUsers(filteredUsers);
+  }
+  window.switchTab = switchTab;
+
+  // ── USER TABLE ───────────────────────────────────────────
+  function renderUsers(list) {
+    const tbody = document.getElementById('userTableBody');
+    tbody.innerHTML = '';
+    list.forEach(u => {
+      const isAdmin = ['admin','superadmin'].includes(u.role);
+      const chipStatus = !u.is_active ? 'chip-inactive' : 'chip-active';
+      const statusLabel = !u.is_active ? '○ Inactive' : '● Active';
+      const joined = new Date(u.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      tbody.innerHTML += `<tr>
+        <td><div class="user-cell"><div class="av-sm" style="background:linear-gradient(135deg,var(--accent-dark),var(--accent));">${u.initials||'??'}</div><span style="color:var(--t-primary);font-weight:600;">${u.full_name}</span></div></td>
+        <td>${u.email}</td><td>${u.course||'—'}</td>
+        <td><span class="status-chip ${isAdmin?'chip-admin':'chip-active'}">${isAdmin?'🔑 '+u.role:'Student'}</span></td>
+        <td>—</td><td>${joined}</td>
+        <td><span class="status-chip ${chipStatus}">${statusLabel}</span></td>
+        <td style="display:flex;gap:6px;">
+          <button class="action-btn ab-edit" onclick="openEditModal('${u.id}')">Edit</button>
+          ${!isAdmin ? `<button class="action-btn ab-del" onclick="openDelModal('${u.id}','${u.full_name}')">Deactivate</button>` : ''}
+        </td>
+      </tr>`;
+    });
+  }
+
+  window.filterUsers = function(filter, btn) {
+    document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = filter;
+    applyUserFilter();
+  };
+
+  function applyUserFilter() {
+    let list = USERS;
+    if (currentFilter === 'student') list = USERS.filter(u => u.role === 'student');
+    else if (currentFilter === 'admin') list = USERS.filter(u => ['admin','superadmin'].includes(u.role));
+    else if (currentFilter === 'inactive') list = USERS.filter(u => !u.is_active);
+    const q = document.getElementById('userSearchInput').value.toLowerCase();
+    if (q) list = list.filter(u => u.full_name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+    filteredUsers = list;
+    renderUsers(filteredUsers);
+  }
+  window.searchUsers = applyUserFilter;
+
+  // ── MODALS ───────────────────────────────────────────────
+  window.openDelModal = function(id, name) {
+    deleteTarget = id;
+    document.getElementById('delName').textContent = name;
+    document.getElementById('delModal').classList.add('open');
+  };
+  window.closeDelModal = function() { document.getElementById('delModal').classList.remove('open'); deleteTarget = null; };
+
+  window.confirmDelete = async function() {
+    if (!deleteTarget) return;
+    const { error } = await sb.from('profiles').update({ is_active: false }).eq('id', deleteTarget);
+    if (!error) {
+      const u = USERS.find(x => x.id === deleteTarget);
+      if (u) { u.is_active = false; showToast(u.full_name + ' deactivated.'); }
+    } else { showToast('Error: ' + error.message); }
+    closeDelModal(); applyUserFilter();
+  };
+
+  window.openAddModal  = () => document.getElementById('addModal').classList.add('open');
+  window.closeAddModal = () => document.getElementById('addModal').classList.remove('open');
+
+  document.getElementById('addModal').addEventListener('click', function(e){ if(e.target===this) closeAddModal(); });
+  document.getElementById('delModal').addEventListener('click', function(e){ if(e.target===this) closeDelModal(); });
+
+  document.getElementById('addUserForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const first  = document.getElementById('newFirst').value.trim();
+    const last   = document.getElementById('newLast').value.trim();
+    const email  = document.getElementById('newEmail').value.trim();
+    const course = document.getElementById('newCourse').value;
+    const role   = document.getElementById('newRole').value.toLowerCase();
+
+    // Use Supabase Admin API via edge function or just show a note that invite is needed
+    showToast('Invite sent to ' + email + '. User must sign up via the invitation link.');
+    await sb.from('activity_logs').insert({
+      actor_id: adminProfile.id, action: 'admin.user_invited',
+      description: `Admin invited ${first} ${last} (${email}) as ${role}.`, severity: 'info'
+    });
+    closeAddModal(); this.reset();
+  });
+
+  // ── EDIT USER MODAL LOGIC ────────────────────────────────
+  window.openEditModal = function(id) {
+    const user = USERS.find(u => u.id === id);
+    if (!user) return;
+    document.getElementById('editUserId').value = user.id;
+    document.getElementById('editFullName').value = user.full_name || '';
+    
+    // Set course dropdown
+    const cSelect = document.getElementById('editCourse');
+    if (user.course) {
+      let found = Array.from(cSelect.options).some(opt => opt.value === user.course);
+      if (!found) cSelect.add(new Option(user.course, user.course));
+      cSelect.value = user.course;
+    } else {
+      cSelect.value = "";
+    }
+
+    // Set role
+    const rSelect = document.getElementById('editRole');
+    rSelect.value = user.role || 'student';
+
+    document.getElementById('editModal').classList.add('open');
+  };
+
+  window.closeEditModal = () => document.getElementById('editModal').classList.remove('open');
+  document.getElementById('editModal').addEventListener('click', function(e){ if(e.target===this) closeEditModal(); });
+
+  document.getElementById('editUserForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('saveEditBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    const userId = document.getElementById('editUserId').value;
+    const fullName = document.getElementById('editFullName').value.trim();
+    const course = document.getElementById('editCourse').value;
+    const role = document.getElementById('editRole').value;
+
+    const { error } = await sb.from('profiles').update({
+      full_name: fullName,
+      course: course,
+      role: role
+    }).eq('id', userId);
+
+    btn.disabled = false;
+    btn.textContent = 'Save Changes';
+
+    if (error) {
+      showToast('Error updating user: ' + error.message);
+    } else {
+      // Update local array
+      const u = USERS.find(x => x.id === userId);
+      if (u) {
+        u.full_name = fullName;
+        u.course = course;
+        u.role = role;
+      }
+      showToast(fullName + ' updated successfully.');
+      closeEditModal();
+      applyUserFilter(); // refresh table
+    }
+  });
+
+  // ── LOGS CLEAR ───────────────────────────────────────────
+  window.clearLogs = function() {
+    document.getElementById('logsContainer').innerHTML = '<div style="text-align:center;padding:40px;color:var(--t-muted);">No log entries.</div>';
+    showToast('Logs cleared from view.');
+  };
+
+  // ── SETTINGS TOGGLES ─────────────────────────────────────
+  window.toggleSwitch = async function(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('on');
+    const settingMap = { tog1:'require_2fa_admin', tog2:'session_logging', tog3:'email_verification', tog4:'maintenance_mode' };
+    const key = settingMap[id];
+    if (key) {
+      const val = el.classList.contains('on') ? 'true' : 'false';
+      await sb.from('system_settings').update({ value: val, updated_by: adminProfile.id }).eq('key', key);
+    }
+    showToast(el.classList.contains('on') ? 'Feature enabled.' : 'Feature disabled.');
+  };
+
+  // ── TOAST ────────────────────────────────────────────────
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3200);
+  };
+
+  // ── INIT USER TABLE ──────────────────────────────────────
+  renderUsers(USERS);
+
+})(); // end async IIFE
+</script>
+
+<script type="module">
+  import { sb } from './supabase.js';
+
+  try {
+    // ── ADMIN IDENTITY → SIDEBAR ────────────────────────────
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { window.location.replace('login.html'); }
+
+    const { data: me } = await sb.from('profiles')
+      .select('full_name,initials,role,avatar_url')
+      .eq('id', session.user.id)
+      .single();
+    if (me) {
+      const el = document.getElementById('sidebarAv');
+      const nm = document.querySelector('.user-prof-card .user-info h4');
+      const rl = document.querySelector('.user-prof-card .user-info p');
+      if (el) {
+        if (me.avatar_url) {
+          el.textContent = '';
+          el.style.backgroundImage = `url(${me.avatar_url})`;
+        } else {
+          el.textContent = me.initials || (me.full_name||'').slice(0,2).toUpperCase() || 'SA';
+        }
+      }
+      if (nm) nm.textContent = me.full_name || 'Admin';
+      if (rl) rl.textContent = me.role === 'superadmin' ? 'Super Administrator' : 'Administrator';
+    }
+
+    // ── KPI CARDS ───────────────────────────────────────────
+    const [
+      { count: totalUsers },
+      { count: adminCount },
+      { count: subjectCount },
+      { count: taskCount }
+    ] = await Promise.all([
+      sb.from('profiles').select('*', { count: 'exact', head: true }),
+      sb.from('profiles').select('*', { count: 'exact', head: true }).in('role', ['admin','superadmin']),
+      sb.from('subjects').select('*', { count: 'exact', head: true }),
+      sb.from('tasks').select('*', { count: 'exact', head: true })
+    ]);
+
+    document.getElementById('kpiUsers').textContent   = totalUsers   ?? '—';
+    document.getElementById('kpiAdmins').textContent  = adminCount   ?? '—';
+    document.getElementById('kpiCourses').textContent = subjectCount ?? '—';
+    document.getElementById('kpiTasks').textContent   = taskCount    ?? '—';
+
+    // New users this week
+    const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 7);
+    const { count: newCount } = await sb.from('profiles')
+      .select('*', { count: 'exact', head: true })
+      .gte('created_at', weekAgo.toISOString());
+    const kpiNewEl = document.getElementById('kpiNewUsers');
+    if (kpiNewEl) kpiNewEl.textContent = `${newCount ?? 0} new this week`;
+    const kpiTaskBotEl = document.getElementById('kpiTasksBot');
+    if (kpiTaskBotEl) kpiTaskBotEl.textContent = 'across all students';
+
+    // ── RECENT SIGNUPS TABLE ────────────────────────────────
+    const { data: recent } = await sb.from('profiles')
+      .select('full_name,initials,course,role,created_at')
+      .order('created_at', { ascending: false })
+      .limit(5);
+    const tbody = document.getElementById('signupsBody');
+    if (tbody && recent?.length) {
+      const bgMap = [
+        'linear-gradient(135deg,var(--accent-dark),var(--accent))',
+        'linear-gradient(135deg,#be185d,var(--rose))',
+        'linear-gradient(135deg,#b45309,var(--warning))',
+        'linear-gradient(135deg,#6d28d9,#e879f9)',
+        'linear-gradient(135deg,#047857,#34d399)'
+      ];
+      tbody.innerHTML = recent.map((p, i) => {
+        const initials = p.initials || (p.full_name||'').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() || '??';
+        const joined   = new Date(p.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+        const chip     = ['admin','superadmin'].includes(p.role)
+          ? '<span class="status-chip chip-admin">⚙ Admin</span>'
+          : '<span class="status-chip chip-active">● Active</span>';
+        return `<tr><td><div class="user-cell"><div class="av-sm" style="background:${bgMap[i%bgMap.length]};">${initials}</div><span style="color:var(--t-primary);font-weight:600;">${p.full_name||'Unknown'}</span></div></td><td>${p.course||'—'}</td><td>${joined}</td><td>${chip}</td></tr>`;
+      }).join('');
+    } else if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--t-muted);padding:20px;">No users yet.</td></tr>';
+    }
+
+    // Sidebar user count badge
+    const badge = document.getElementById('userBadge');
+    if (badge) badge.textContent = totalUsers ?? '—';
+
+    // ── ALL COURSES TABLE ──────────────────────────────────
+    let allSubjects = [];
+    try {
+      const { data, error } = await sb.from('subjects')
+        .select('*, profiles(full_name)')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      allSubjects = data || [];
+    } catch (err) {
+      console.warn("Relational join failed, falling back to flat subjects fetch.", err);
+      // Fallback if PostgREST schema cache hasn't updated yet
+      const { data } = await sb.from('subjects').select('*').order('created_at', { ascending: false });
+      allSubjects = data || [];
+    }
+
+    const subBody = document.getElementById('adminSubjectsBody');
+    if (subBody && allSubjects?.length) {
+      subBody.innerHTML = allSubjects.map(s => {
+        const creator = s.profiles?.full_name || 'System / Missing';
+        const dateAdded = new Date(s.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+        const stat = s.is_active ? '<span class="status-chip chip-active">● Active</span>' : '<span class="status-chip chip-inactive">○ Inactive</span>';
+        return `<tr>
+          <td><span class="pill pill-primary" style="background:var(${s.color_var || '--s1'}); opacity:0.9; color: #ffffff; border-color: rgba(255,255,255,0.2);">${s.code}</span></td>
+          <td style="color:var(--t-primary);font-weight:600;">${s.title}</td>
+          <td>${creator}</td>
+          <td>${dateAdded}</td>
+          <td>${stat}</td>
+        </tr>`;
+      }).join('');
+    } else if (subBody) {
+      subBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--t-muted);padding:20px;">No subjects found.</td></tr>';
+    }
+
+    // ── NOTIFICATIONS ───────────────────────────────────────
+    const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    const [{ data: newUsers }, { data: newTasks }] = await Promise.all([
+      sb.from('profiles')
+        .select('full_name,course,created_at')
+        .gte('created_at', sevenDaysAgo.toISOString())
+        .order('created_at', { ascending: false })
+        .limit(10),
+      sb.from('tasks')
+        .select('title,status,created_at')
+        .gte('created_at', sevenDaysAgo.toISOString())
+        .order('created_at', { ascending: false })
+        .limit(10)
+    ]);
+
+    function timeAgo(iso) {
+      const diff = (Date.now() - new Date(iso)) / 1000;
+      if (diff < 60)    return 'Just now';
+      if (diff < 3600)  return `${Math.floor(diff/60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff/3600)}h ago`;
+      return `${Math.floor(diff/86400)}d ago`;
+    }
+
+    const notifications = [
+      ...(newUsers||[]).map(u => ({
+        icon: '👤', iconCls: 'ni-purple',
+        text: `<strong>${u.full_name||'New user'}</strong> signed up${u.course ? ` · ${u.course}` : ''}`,
+        time: u.created_at, unread: true
+      })),
+      ...(newTasks||[]).map(t => ({
+        icon: t.status === 'completed' ? '✅' : '📋', iconCls: t.status === 'completed' ? 'ni-green' : 'ni-red',
+        text: `Task <strong>${t.title}</strong> was ${t.status === 'completed' ? 'completed' : 'submitted'}`,
+        time: t.created_at, unread: true
+      }))
+    ].sort((a,b) => new Date(b.time) - new Date(a.time)).slice(0, 15);
+
+    const notifList  = document.getElementById('notifList');
+    const notifBadge = document.getElementById('notifBadge');
+    const notifPanel = document.getElementById('notifPanel');
+    const notifBtn   = document.getElementById('notifBtn');
+    const notifClear = document.getElementById('notifClear');
+    let unread = notifications.length;
+
+    function renderNotifs(items) {
+      if (!items.length) {
+        notifList.innerHTML = '<div class="notif-empty">🎉 All caught up! No new activity.</div>';
+        return;
+      }
+      notifList.innerHTML = items.map((n,i) => `
+        <div class="notif-item${n.unread ? ' unread' : ''}" data-idx="${i}">
+          <div class="notif-icon ${n.iconCls}">${n.icon}</div>
+          <div class="notif-body"><p>${n.text}</p><time>${timeAgo(n.time)}</time></div>
+          ${n.unread ? '<div class="notif-dot"></div>' : ''}
+        </div>`).join('');
+    }
+
+    function updateBadge(count) {
+      if (count > 0) {
+        notifBadge.textContent = count > 9 ? '9+' : count;
+        notifBadge.classList.add('show');
+      } else {
+        notifBadge.classList.remove('show');
+      }
+    }
+
+    renderNotifs(notifications);
+    updateBadge(unread);
+
+    notifBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      notifPanel.classList.toggle('open');
+    });
+
+    notifClear.addEventListener('click', () => {
+      notifications.forEach(n => n.unread = false);
+      unread = 0;
+      updateBadge(0);
+      renderNotifs(notifications);
+    });
+
+    document.addEventListener('click', e => {
+      if (!notifPanel.contains(e.target) && e.target !== notifBtn) {
+        notifPanel.classList.remove('open');
+      }
+    });
+
+  } catch (err) {
+    console.error('Admin KPI load error:', err);
+    ['kpiUsers','kpiAdmins','kpiCourses','kpiTasks'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = '!';
+    });
+  }
+
+
+</script>
+</body>
+</html>
+

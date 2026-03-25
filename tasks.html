@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskBridge — Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NEW TASK MODAL -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <div class="modal-header"><h2>New Task</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <form id="newTaskForm">
+      <div class="fg"><label>Task Title</label><input type="text" id="taskTitle" placeholder="e.g. Research Paper Draft" required/></div>
+      <div class="fg"><label>Subject</label><select id="taskSubject" style="width:100%;padding:13px 16px;border-radius:var(--r-sm);background:rgba(14,10,10,.8);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;"><option>Loading subjects…</option></select></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="fg"><label>Due Date</label><input type="date" id="taskDue" style="color-scheme:dark;"/></div>
+        <div class="fg"><label>Column</label><select id="taskCol" style="width:100%;padding:13px 16px;border-radius:var(--r-sm);background:rgba(14,10,10,.8);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;"><option value="todo">To Do</option><option value="inprogress">In Progress</option><option value="review">Peer Review</option></select></div>
+      </div>
+      <div class="fg"><label>Priority</label><select id="taskPriority" style="width:100%;padding:13px 16px;border-radius:var(--r-sm);background:rgba(14,10,10,.8);border:1px solid var(--border-lit);color:var(--t-primary);font-family:var(--body);font-size:14px;outline:none;"><option>High</option><option>Medium</option><option>Low</option></select></div>
+      <div class="modal-footer"><button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button><button type="submit" class="btn btn-primary">Add Task</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg">Task added.</span></div>
+
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <div class="app-brand">
+      <a href="index.html" class="brand-logo" style="text-decoration:none;width:36px;height:36px;border-radius:10px;">
+        <svg width="20" height="20" fill="none" stroke="#f5e4b0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19h16"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/></svg>
+      </a>
+      <div class="brand-name" style="font-size:18px;">TaskBridge</div>
+    </div>
+    <div class="sidebar-section-title">Navigation</div>
+    <nav class="app-nav">
+      <a href="dashboard.html" class="nav-item"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>Dashboard</div></a>
+      <a href="tasks.html" class="nav-item active"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>All Tasks</div></a>
+      <a href="calendar.html" class="nav-item"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</div></a>
+      <a href="classboard.html" class="nav-item"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Class Board</div></a>
+      <a href="analytics.html" class="nav-item"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Analytics</div></a>
+      <a href="profile.html" class="nav-item"><div class="nav-item-left"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</div></a>
+    </nav>
+    <div class="app-bottom">
+      <div class="user-prof" style="cursor:pointer;" onclick="window.location.href='profile.html'">
+        <div class="user-av" id="sidebarAv"></div><div class="user-info"><h4 id="sidebarName">—</h4><p id="sidebarCourse">—</p></div>
+      </div>
+      <a href="login.html" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:9px;border-radius:var(--r-sm);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--t-muted);border:1px solid var(--border);transition:all .2s;" onmouseover="this.style.color='#e57373';this.style.borderColor='rgba(192,57,43,.3)'" onmouseout="this.style.color='var(--t-muted)';this.style.borderColor='var(--border)'">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <main class="app-main">
+    <header class="app-header">
+      <div class="hdr-title"><h1>Task Board</h1><p>Manage all your assignments and collaborative projects</p></div>
+      <div class="hdr-actions">
+        <div class="search-box"><svg width="15" height="15" fill="none" stroke="var(--t-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search tasks…"/></div>
+        <button class="icon-btn"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+        <button class="btn btn-ghost btn-sm">Filter</button>
+        <button class="btn btn-primary btn-sm" onclick="openModal()">+ New Task</button>
+      </div>
+    </header>
+
+    <div class="app-content" style="padding:28px 32px;height:100%;display:flex;flex-direction:column;overflow-y:auto;">
+      <div class="board-container" id="boardContainer">
+        <div class="board-col" id="col-todo">
+          <div class="col-header"><div>To Do <span style="background:var(--bg-overlay);border-radius:3px;padding:1px 8px;font-size:10px;margin-left:6px;" id="cnt-todo">0</span></div><button style="background:none;border:none;color:var(--t-sec);cursor:pointer;font-size:18px;line-height:1;">···</button></div>
+          <div class="task-skeleton"></div>
+          <div class="task-skeleton" style="width:80%"></div>
+        </div>
+        <div class="board-col" id="col-inprogress">
+          <div class="col-header"><div>In Progress <span style="background:var(--bg-overlay);border-radius:3px;padding:1px 8px;font-size:10px;margin-left:6px;" id="cnt-inprogress">0</span></div><button style="background:none;border:none;color:var(--t-sec);cursor:pointer;font-size:18px;line-height:1;">···</button></div>
+          <div class="task-skeleton"></div>
+        </div>
+        <div class="board-col" id="col-review">
+          <div class="col-header"><div>Peer Review <span style="background:var(--bg-overlay);border-radius:3px;padding:1px 8px;font-size:10px;margin-left:6px;" id="cnt-review">0</span></div><button style="background:none;border:none;color:var(--t-sec);cursor:pointer;font-size:18px;line-height:1;">···</button></div>
+        </div>
+        <div class="board-col" style="opacity:.55;" id="col-done">
+          <div class="col-header"><div>Done <span style="background:var(--bg-overlay);border-radius:3px;padding:1px 8px;font-size:10px;margin-left:6px;">0</span></div></div>
+          <p style="font-size:12px;color:var(--t-muted);padding:10px 0;font-style:italic;">Tasks cleared weekly.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+<script type="module">
+  import { sb, signOut, fetchMyTasks, createTask, fetchSubjects } from './supabase.js';
+  import './auth-sidebar.js';
+
+  // ── PARALLELISE ALL STARTUP FETCHES ───────────────────────
+  // Get session once, then fire tasks + subjects + profile in parallel
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { window.location.replace('login.html'); }
+
+  const [tasks, subjects, profileResult] = await Promise.all([
+    fetchMyTasks(session.user.id),
+    fetchSubjects(),
+    sb.from('profiles').select('initials,full_name,avatar_url,course').eq('id', session.user.id).single()
+  ]);
+
+  const profile = profileResult.data;
+
+  // ── COLUMN REFS ───────────────────────────────────────────
+  const colTodo       = document.getElementById('col-todo');
+  const colInProgress = document.getElementById('col-inprogress');
+  const colReview     = document.getElementById('col-review');
+  const colDone       = document.getElementById('col-done');
+
+  // Remove ALL skeleton placeholders from every column
+  document.querySelectorAll('.task-skeleton').forEach(s => s.remove());
+
+  // ── CARD BUILDER ──────────────────────────────────────────
+  const userIni = profile
+    ? (profile.initials || profile.full_name.slice(0,2).toUpperCase())
+    : '??';
+
+  // ── FILL SIDEBAR ─────────────────────────────────────────
+  const sidebarAvEl = document.getElementById('sidebarAv');
+  if (sidebarAvEl) {
+    if (profile?.avatar_url) {
+      sidebarAvEl.textContent = '';
+      sidebarAvEl.style.backgroundImage = `url(${profile.avatar_url})`;
+      sidebarAvEl.style.backgroundSize = 'cover';
+      sidebarAvEl.style.backgroundPosition = 'center';
+    } else {
+      sidebarAvEl.textContent = userIni;
+    }
+  }
+  const sidebarNameEl = document.getElementById('sidebarName');
+  if (sidebarNameEl) sidebarNameEl.textContent = profile?.full_name || '—';
+  const sidebarCourseEl = document.getElementById('sidebarCourse');
+  if (sidebarCourseEl) sidebarCourseEl.textContent = profile?.course || 'Student';
+
+  function makeCard(task) {
+    let sub = task.subjects?.code || '';
+    if (sub && task.subject_id && !subjects.find(s => s.id === task.subject_id)) sub = ''; // Strip ghost subjects
+    
+    if (!sub && task.notes && task.notes.includes('[Subject:')) {
+      const match = task.notes.match(/\[Subject:\s*(.*?)\]/);
+      if (match) sub = match[1];
+    }
+    if (!sub) sub = 'Custom';
+    const due  = task.due_date
+      ? new Date(task.due_date + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})
+      : 'No date';
+    const badgeClass = task.priority === 'urgent'    ? 'badge-high'
+                     : task.priority === 'this_week' ? 'badge-med' : 'badge-low';
+    const card = document.createElement('div');
+    card.className = 'task-card';
+    card.setAttribute('data-task-id', task.id);
+    card.innerHTML = `
+      <span class="task-badge ${badgeClass}">${sub}</span>
+      <h4>${task.title}</h4>
+      <div class="task-meta">
+        <span>Due ${due}</span>
+        <div class="user-av" style="width:22px;height:22px;font-size:9px;margin-left:auto;">${userIni}</div>
+      </div>`;
+    return card;
+  }
+
+  // ── POPULATE COLUMNS ──────────────────────────────────────
+  const statusMap = { todo: colTodo, in_progress: colInProgress, completed: colDone };
+  tasks.forEach(task => {
+    const col = statusMap[task.status] || colTodo;
+    col.appendChild(makeCard(task));
+  });
+
+  // Show empty-state message if a column has no tasks
+  [
+    { col: colTodo,       label: 'No tasks to do' },
+    { col: colInProgress, label: 'Nothing in progress' },
+    { col: colReview,     label: 'No tasks in review' },
+  ].forEach(({ col, label }) => {
+    const hasTasks = col.querySelector('.task-card');
+    if (!hasTasks) {
+      const empty = document.createElement('p');
+      empty.style.cssText = 'font-size:12px;color:var(--t-muted);padding:10px 0;font-style:italic;';
+      empty.textContent = label;
+      col.appendChild(empty);
+    }
+  });
+
+  // ── UPDATE COLUMN COUNTERS ────────────────────────────────
+  document.getElementById('cnt-todo').textContent       = tasks.filter(t => t.status === 'todo').length;
+  document.getElementById('cnt-inprogress').textContent = tasks.filter(t => t.status === 'in_progress').length;
+  document.getElementById('cnt-review').textContent     = tasks.filter(t => t.status === 'review').length;
+
+  // ── LOAD SUBJECTS INTO MODAL ──────────────────────────────
+  const subjectSelect = document.getElementById('taskSubject');
+  if (subjectSelect) {
+    if (subjects.length > 0) {
+      // Replaced old static dropdown with the dynamic one
+      subjectSelect.innerHTML = subjects.map(s => `<option value="${s.id}">${s.code} — ${s.title}</option>`).join('');
+    } else {
+      subjectSelect.innerHTML = '<option value="">No subjects found</option>';
+    }
+  }
+
+  // ── MODAL ─────────────────────────────────────────────────
+  window.openModal  = () => document.getElementById('taskModal').classList.add('open');
+  window.closeModal = () => document.getElementById('taskModal').classList.remove('open');
+  document.getElementById('taskModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  // ── NEW TASK → SAVE TO SUPABASE ───────────────────────────
+  document.getElementById('newTaskForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    // ── Past-date guard — BLOCK submission ──────────────────
+    const dueDateVal = document.getElementById('taskDue').value;
+    if (dueDateVal) {
+      const today   = new Date(); today.setHours(0,0,0,0);
+      const picked  = new Date(dueDateVal + 'T00:00:00');
+      if (picked < today) {
+        showToast('❌ Cannot add task — due date is already past/overdue.');
+        return;
+      }
+    }
+    // ────────────────────────────────────────────────────────
+
+    const title       = document.getElementById('taskTitle').value.trim();
+    const subId       = document.getElementById('taskSubject').value;
+    const dueRaw      = document.getElementById('taskDue').value;
+    const colVal      = document.getElementById('taskCol').value;
+    const priorityRaw = document.getElementById('taskPriority').value;
+    const priorityMap = { High:'urgent', Medium:'this_week', Low:'normal' };
+    const statusMap2  = { todo:'todo', inprogress:'in_progress', review:'todo' };
+
+    let matchedSubject = null;
+    let fallbackSubText = '';
+    if (subId) {
+      matchedSubject = subjects.find(s => s.id === subId);
+      if (!matchedSubject) {
+        const sel = document.getElementById('taskSubject');
+        fallbackSubText = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+      }
+    }
+
+    // Optimistic UI — add card immediately, save in background
+    const fakeTask = {
+      id: 'temp-' + Date.now(), title,
+      subjects: matchedSubject,
+      notes: matchedSubject ? '' : `[Subject: ${fallbackSubText}]`,
+      due_date: dueRaw || null,
+      priority: priorityMap[priorityRaw] || 'normal',
+      status:   statusMap2[colVal] || 'todo'
+    };
+    const targetCol = document.getElementById('col-' + colVal) || colTodo;
+    // Remove empty-state label if present
+    targetCol.querySelectorAll('p').forEach(p => p.remove());
+    targetCol.appendChild(makeCard(fakeTask));
+
+    // Update counter
+    const cnt = document.getElementById('cnt-' + colVal);
+    if (cnt) cnt.textContent = parseInt(cnt.textContent || 0) + 1;
+
+    closeModal(); this.reset();
+    showToast('"' + title + '" added to board.');
+
+    // Save to Supabase in background
+    createTask({
+      title,
+      subject_id: matchedSubject?.id || null,
+      due_date:   dueRaw || null,
+      priority:   priorityMap[priorityRaw] || 'normal',
+      notes: matchedSubject ? '' : `[Subject: ${fallbackSubText}]`
+    });
+  });
+</script>
+</body>
+</html>

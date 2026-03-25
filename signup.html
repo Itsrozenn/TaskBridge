@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskBridge — Create Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh; display: flex;
+      font-family: 'DM Sans', sans-serif;
+      background: #060610; overflow-x: hidden;
+    }
+
+    /* ── LEFT BRAND PANEL ─────────────────────────── */
+    .signup-brand {
+      width: 42%; min-height: 100vh;
+      background: linear-gradient(145deg, #060610 0%, #0d0a2e 50%, #08061a 100%);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 48px 52px; position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .grid-lines {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(99,102,241,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .signup-brand::before {
+      content: ''; position: absolute; width: 380px; height: 380px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(244,114,182,.15) 0%, transparent 70%);
+      top: -60px; right: -80px; animation: pulse 7s ease-in-out infinite;
+    }
+    .signup-brand::after {
+      content: ''; position: absolute; width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(99,102,241,.20) 0%, transparent 70%);
+      bottom: -60px; left: -40px; animation: pulse 9s ease-in-out infinite reverse;
+    }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.1);opacity:.65;} }
+
+    .brand-top { position: relative; z-index: 1; }
+    .brand-logo-wrap { display: flex; align-items: center; gap: 13px; margin-bottom: 64px; }
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, #4f46e5, #818cf8);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 20px rgba(99,102,241,.35);
+    }
+    .brand-wordmark {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 22px; font-weight: 800; color: #f0f0ff; letter-spacing: -.02em;
+    }
+    .brand-headline {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(28px,3vw,42px); font-weight: 800; line-height: 1.12;
+      color: #fff; letter-spacing: -.03em; margin-bottom: 18px;
+    }
+    .brand-headline span {
+      background: linear-gradient(135deg, #a78bfa, #f472b6);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 15px; line-height: 1.75; color: rgba(255,255,255,.42); max-width: 320px; }
+
+    /* Steps */
+    .brand-steps { position: relative; z-index: 1; }
+    .steps-title {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.32); margin-bottom: 18px;
+    }
+    .step-item {
+      display: flex; align-items: flex-start; gap: 14px; padding: 14px 0;
+      border-bottom: 1px solid rgba(99,102,241,.10);
+    }
+    .step-item:last-child { border-bottom: none; }
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .sn-1 { background: rgba(99,102,241,.15);  color: #a78bfa; border: 1px solid rgba(99,102,241,.30); }
+    .sn-2 { background: rgba(244,114,182,.12); color: #f472b6; border: 1px solid rgba(244,114,182,.28); }
+    .sn-3 { background: rgba(251,146,60,.10); color: #fb923c; border: 1px solid rgba(251,146,60,.22); }
+    .step-text h4 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; color: #f0f0ff; margin-bottom: 3px; }
+    .step-text p   { font-size: 12px; color: rgba(255,255,255,.36); line-height: 1.45; }
+
+    /* ── RIGHT FORM PANEL ─────────────────────────── */
+    .signup-form-side {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 50px 48px; background: #060610; position: relative; overflow-y: auto;
+    }
+    .signup-form-side::before {
+      content: ''; position: absolute; top: -80px; left: -60px;
+      width: 320px; height: 320px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(79,70,229,.07) 0%, transparent 70%); pointer-events: none;
+    }
+    .signup-form-side::after {
+      content: ''; position: absolute; bottom: -60px; right: 10%;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(244,114,182,.05) 0%, transparent 70%); pointer-events: none;
+    }
+    .back-arrow {
+      position: absolute; top: 28px; left: 28px;
+      width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; background: rgba(99,102,241,.06);
+      border: 1px solid rgba(99,102,241,.16); color: rgba(255,255,255,.4);
+      text-decoration: none; transition: all .18s;
+    }
+    .back-arrow:hover { background: rgba(99,102,241,.14); color: #fff; border-color: rgba(99,102,241,.34); }
+
+    .form-card { width: 100%; max-width: 420px; }
+    .form-eyebrow {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: .13em; text-transform: uppercase;
+      color: #a78bfa; background: rgba(99,102,241,.10);
+      border: 1px solid rgba(99,102,241,.24); padding: 5px 14px; border-radius: 99px; margin-bottom: 20px;
+    }
+    .form-eyebrow::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%; background: #818cf8;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .form-title {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 32px; font-weight: 800;
+      color: #f0f0ff; letter-spacing: -.025em; margin-bottom: 7px; line-height: 1.1;
+    }
+    .form-subtitle { font-size: 14px; color: rgba(255,255,255,.36); margin-bottom: 30px; line-height: 1.6; }
+
+    .field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .field label {
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; font-weight: 700;
+      color: rgba(255,255,255,.38); text-transform: uppercase; letter-spacing: .09em;
+    }
+    .input-wrap { position: relative; }
+    .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: rgba(255,255,255,.22); pointer-events: none; display: flex; align-items: center; }
+    .field input {
+      width: 100%; padding: 12px 13px 12px 40px;
+      background: rgba(99,102,241,.04); border: 1px solid rgba(99,102,241,.14);
+      border-radius: 11px; color: #f0f0ff; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; outline: none; transition: border-color .18s, background .18s, box-shadow .18s;
+    }
+    .field input::placeholder { color: rgba(255,255,255,.16); }
+    .field input:focus { border-color: #818cf8; background: rgba(99,102,241,.08); box-shadow: 0 0 0 3px rgba(99,102,241,.14); }
+
+    .pw-toggle {
+      position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; color: rgba(255,255,255,.3);
+      padding: 0; display: flex; align-items: center; transition: color .15s;
+    }
+    .pw-toggle:hover { color: rgba(255,255,255,.65); }
+
+    .strength-bar-wrap { display: flex; gap: 5px; margin-top: 7px; }
+    .strength-seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(99,102,241,.10); transition: background .3s; }
+    .strength-label { font-size: 11px; margin-top: 4px; color: rgba(255,255,255,.3); min-height: 16px; transition: color .3s; }
+
+    #signupError {
+      color: #f87171; font-size: 12.5px; background: rgba(248,113,113,.08);
+      border: 1px solid rgba(248,113,113,.2); border-radius: 9px; padding: 10px 14px;
+      margin-bottom: 14px; display: none;
+    }
+    #signupSuccess {
+      color: #a78bfa; font-size: 13px;
+      background: rgba(99,102,241,.08); border: 1px solid rgba(99,102,241,.24);
+      border-radius: 9px; padding: 12px 16px; margin-bottom: 14px; display: none; line-height: 1.6;
+    }
+    .terms-note { font-size: 11.5px; color: rgba(255,255,255,.24); line-height: 1.6; margin-bottom: 18px; }
+    .terms-note a { color: #a78bfa; text-decoration: none; }
+    .terms-note a:hover { color: #c4b5fd; }
+
+    .signup-btn {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #4f46e5 0%, #a78bfa 100%);
+      border: none; border-radius: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 15px; font-weight: 700;
+      color: #fff; cursor: pointer; box-shadow: 0 6px 24px rgba(99,102,241,.28);
+      transition: all .18s; letter-spacing: .01em; position: relative; overflow: hidden;
+    }
+    .signup-btn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.12), transparent); opacity: 0; transition: opacity .18s; }
+    .signup-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(99,102,241,.42); }
+    .signup-btn:hover::after { opacity: 1; }
+    .signup-btn:active { transform: translateY(0); }
+    .signup-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+    .form-btm { text-align: center; margin-top: 24px; font-size: 13.5px; color: rgba(255,255,255,.30); }
+    .form-btm a { color: #a78bfa; font-weight: 700; text-decoration: none; transition: color .15s; }
+    .form-btm a:hover { color: #c4b5fd; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 768px) { .signup-brand { display: none; } .signup-form-side { padding: 40px 24px; } .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT: Brand Panel -->
+  <div class="signup-brand">
+    <div class="grid-lines"></div>
+    <div class="brand-top">
+      <div class="brand-logo-wrap">
+        <div class="brand-icon">
+          <svg width="22" height="22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 19V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M4 19h16"/><path d="M9 7h6"/><path d="M9 11h6"/><path d="M9 15h4"/></svg>
+        </div>
+        <span class="brand-wordmark">TaskBridge</span>
+      </div>
+      <h2 class="brand-headline">Start Your<br><span>Academic Journey.</span></h2>
+      <p class="brand-sub">Join thousands of students who never miss a deadline. It only takes 30 seconds to get started.</p>
+    </div>
+
+    <div class="brand-steps">
+      <p class="steps-title">How it works</p>
+      <div class="step-item">
+        <div class="step-num sn-1">1</div>
+        <div class="step-text">
+          <h4>Create your account</h4>
+          <p>Sign up with your university email — free, forever.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num sn-2">2</div>
+        <div class="step-text">
+          <h4>Add your subjects</h4>
+          <p>Import or manually add your courses and syllabi.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num sn-3">3</div>
+        <div class="step-text">
+          <h4>Track everything</h4>
+          <p>Never miss a deadline. Stay ahead, every single day.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Form Panel -->
+  <div class="signup-form-side">
+    <a class="back-arrow" href="index.html" title="Go to home">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </a>
+
+    <div class="form-card">
+      <div class="form-eyebrow">Free to join</div>
+      <h1 class="form-title">Create account</h1>
+      <p class="form-subtitle">Begin your organised academic journey today.</p>
+
+      <form id="signupForm">
+        <div class="two-col">
+          <div class="field">
+            <label>First Name</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input type="text" id="firstName" placeholder="Alexandra" required/>
+            </div>
+          </div>
+          <div class="field">
+            <label>Last Name</label>
+            <div class="input-wrap">
+              <span class="input-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <input type="text" id="lastName" placeholder="Doe" required/>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>University Email</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            <input type="email" id="signupEmail" placeholder="scholar@university.edu" required autocomplete="username"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <div class="input-wrap">
+            <span class="input-icon"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <input type="password" id="signupPass" placeholder="Min. 8 characters" required minlength="8" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+            <button type="button" class="pw-toggle" id="pwToggle" tabindex="-1">
+              <svg id="eyeIcon" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <div class="strength-bar-wrap">
+            <div class="strength-seg" id="s1"></div>
+            <div class="strength-seg" id="s2"></div>
+            <div class="strength-seg" id="s3"></div>
+            <div class="strength-seg" id="s4"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+
+        <p id="signupError"></p>
+        <p id="signupSuccess"></p>
+
+        <p class="terms-note">By creating an account you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.</p>
+
+        <button type="submit" id="signupBtn" class="signup-btn">Create My Account</button>
+      </form>
+
+      <div class="form-btm">Already a member? <a href="login.html">Sign in here</a></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg"></span></div>
+
+  <script>
+    // Password visibility toggle
+    document.getElementById('pwToggle').addEventListener('click', () => {
+      const inp = document.getElementById('signupPass');
+      const ico = document.getElementById('eyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ico.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      } else {
+        inp.type = 'password';
+        ico.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    });
+
+    // Password strength meter
+    function checkStrength(val) {
+      const segs = [document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3'),document.getElementById('s4')];
+      const label = document.getElementById('strengthLabel');
+      let score = 0;
+      if (val.length >= 8)  score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const colors = ['#f87171','#fb923c','#fbbf24','#a3e635'];
+      const labels = ['Weak','Fair','Good','Strong'];
+      segs.forEach((s, i) => { s.style.background = i < score ? colors[score-1] : 'rgba(255,255,255,.08)'; });
+      label.textContent = val.length ? labels[score-1] || '' : '';
+      label.style.color = val.length ? colors[score-1] : 'rgba(255,255,255,.3)';
+    }
+    window.checkStrength = checkStrength;
+  </script>
+
+  <script type="module">
+    import { sb, getSession } from './supabase.js';
+
+    getSession().then(s => { if (s) window.location.replace('dashboard.html'); });
+
+    const form   = document.getElementById('signupForm');
+    const btn    = document.getElementById('signupBtn');
+    const errEl  = document.getElementById('signupError');
+    const succEl = document.getElementById('signupSuccess');
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      errEl.style.display  = 'none';
+      succEl.style.display = 'none';
+      btn.disabled = true; btn.textContent = 'Creating account…';
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('signupEmail').value.trim();
+      const password  = document.getElementById('signupPass').value;
+      const fullName  = firstName + ' ' + lastName;
+
+      const { error: signUpError } = await sb.auth.signUp({
+        email, password,
+        options: { data: { full_name: fullName } }
+      });
+
+      if (signUpError) {
+        btn.disabled = false; btn.textContent = 'Create My Account';
+        errEl.textContent = signUpError.message; errEl.style.display = 'block';
+        return;
+      }
+
+      btn.textContent = 'Signing in…';
+      const { data: authData, error: signInError } = await sb.auth.signInWithPassword({ email, password });
+
+      if (signInError) {
+        btn.disabled = false; btn.textContent = 'Create My Account';
+        errEl.textContent = signInError.message; errEl.style.display = 'block';
+        return;
+      }
+
+      const { data: profile } = await sb.from('profiles').select('role').eq('id', authData.user.id).single();
+      const dest = (profile && ['admin','superadmin'].includes(profile.role)) ? 'admin.html' : 'dashboard.html';
+      document.body.style.opacity = '0';
+      setTimeout(() => window.location.replace(dest), 280);
+    });
+  </script>
+</body>
+</html>
